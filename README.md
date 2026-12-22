@@ -1,4 +1,8 @@
+<a id="zh"></a>
+
 # Minix Insight
+
+**简体中文** · [English](#en)
 
 `Minix Insight` 是一款原生 macOS 菜单栏应用，用来采集 X.Tips miniX 键盘通过 QMK Raw HID 上报的物理按键事件，并将数据保存到本地 SQLite，便于后续做按键热力图、长按时长统计和人体工学分析。
 
@@ -80,3 +84,100 @@ Mac 端通过同一物理键位的 down/up 事件配对，计算累计按下次�
 
 - 本应用不监听系统级键盘输入，只读取键盘暴露的 vendor-defined Raw HID 接口。
 - 如果后续协议字段扩展，macOS 端与 QMK 固件端需要同步更新。
+
+## 许可证
+
+[MIT](./LICENSE)
+
+---
+
+<a id="en"></a>
+
+# Minix Insight
+
+[简体中文](#zh) · **English**
+
+`Minix Insight` is a native macOS menu bar app that captures physical key events reported by the X.Tips miniX keyboard over QMK Raw HID and stores them in local SQLite for key heatmaps, hold-duration statistics, and ergonomic analysis.
+
+It records physical switch events at the keyboard matrix level—it never reads system text input and does not require macOS Accessibility permission.
+
+## Repository Relationship
+
+- This repository (`minix-insight`) handles macOS capture, storage, CSV export, and visualization.
+- The companion firmware repository is [xhugoliu/QMK-Keyboard](https://github.com/xhugoliu/QMK-Keyboard), where the QMK/Vial firmware for miniX sends physical key events over Raw HID.
+- Both sides communicate via a 32-byte packet starting with the `KS` magic header.
+
+## Current Features
+
+- Persistent menu bar status icon
+- Automatic detection of the `5262:4e4b` Raw HID device
+- Local SQLite persistence for physical key events
+- `Today / 7 Days` summary cards in the popover
+- 7-day key press & hold trend chart
+- Top keys ranking and left/right hand load overview
+- `3x5 + 3x5` split ortholinear key heatmap
+- Pause / resume recording
+- Export today's raw events as CSV
+- Export 7-day summary statistics as CSV
+- Status notices for disconnected devices, occupied HID interfaces, and protocol mismatches
+
+## Screenshot
+
+Current expanded menu bar popover:
+
+![Minix Insight menu bar UI](./docs/screenshots/menu-overview.png)
+
+The popover uses a sectioned dashboard layout:
+
+- **Header**: device connection state, keyboard name, and recording status
+- **Summary cards**: press counts and hold durations for Today and the last 7 days
+- **7-day trend**: daily press counts and cumulative hold time over the past week
+- **Top keys / Hand load**: most frequent keys and left/right hand balance
+- **Keyboard heatmap**: physical heat distribution across the `3x5 + 3x5` split matrix
+- **Actions**: pause/resume recording, CSV export, and reveal database in Finder
+
+## Build & Run
+
+```bash
+swift build
+./scripts/package_app.sh
+open dist/Minix\ Insight.app
+```
+
+By default, the packaged app stores data at:
+
+```text
+~/Library/Application Support/Minix Insight/minix-insight.sqlite3
+```
+
+Close Vial or WebHID tabs while recording, as they claim the same Raw HID interface.
+
+The menu uses a custom-managed status bar item and popover rather than SwiftUI's `MenuBarExtra(.window)`, providing finer control over anchor positioning and layout.
+
+## Firmware Protocol
+
+`Minix Insight` expects 32-byte Raw HID reports emitted by the QMK firmware:
+
+| Byte Range | Meaning |
+| --- | --- |
+| `0...1` | ASCII magic `KS` |
+| `2` | Protocol version (currently `1`) |
+| `3` | Event type (`1` = key event) |
+| `4` | Matrix `row` |
+| `5` | Matrix `col` |
+| `6` | Pressed state (`1` = down, `0` = up) |
+| `7` | Active layer number |
+| `8...11` | QMK `timer_read32()` millisecond timestamp (little-endian) |
+| `12...13` | QMK keycode (little-endian) |
+| `14...17` | Event sequence number (little-endian) |
+
+The macOS app pairs down/up events for each physical key to compute press counts and hold durations.
+
+## Notes
+
+- This app never monitors system-wide keyboard input; it only reads the keyboard's vendor-defined Raw HID interface.
+- Any future protocol field additions must be updated in lockstep on both the macOS app and QMK firmware.
+
+## License
+
+[MIT](./LICENSE)
