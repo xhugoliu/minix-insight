@@ -2,7 +2,7 @@
 
 # Minix Insight
 
-**简体中文** · [English](#en)
+<p align="center"><a href="#en">English</a></p>
 
 `Minix Insight` 是一款原生 macOS 菜单栏应用，用来采集 X.Tips miniX 键盘通过 QMK Raw HID 上报的物理按键事件，并将数据保存到本地 SQLite，便于后续做按键热力图、长按时长统计和人体工学分析。
 
@@ -95,7 +95,7 @@ Mac 端通过同一物理键位的 down/up 事件配对，计算累计按下次�
 
 # Minix Insight
 
-[简体中文](#zh) · **English**
+<p align="center"><a href="#zh">简体中文</a></p>
 
 `Minix Insight` is a native macOS menu bar app that captures physical key events reported by the X.Tips miniX keyboard over QMK Raw HID and stores them in local SQLite for key heatmaps, hold-duration statistics, and ergonomic analysis.
 
